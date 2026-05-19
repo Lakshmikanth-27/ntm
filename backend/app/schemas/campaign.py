@@ -3,7 +3,7 @@
 from enum import Enum
 from typing import Any
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, ConfigDict, model_validator
 
 
 class CampaignStatusEnum(str, Enum):
@@ -29,6 +29,8 @@ class CampaignConfirmRequest(BaseModel):
 
 
 class CampaignResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     id: str
     tenant_id: str
     mandate_id: str
@@ -45,5 +47,5 @@ class CampaignResponse(BaseModel):
     def _remap_mongo_id(cls, data: Any) -> Any:
         if isinstance(data, dict) and "_id" in data and "id" not in data:
             data = dict(data)
-            data["id"] = data.pop("_id")
+            data["id"] = str(data.pop("_id"))
         return data
